@@ -1,4 +1,7 @@
 using Bibliotheque.Api.Configuration;
+using Bibliotheque.Api.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +15,13 @@ builder.Services.AddOptions<DatabaseOptions>()
     .BindConfiguration("ConnectionStrings")
     .ValidateDataAnnotations()
     .ValidateOnStart();
-    
+
+builder.Services.AddDbContext<LibraryDbContext>((services, options) =>
+{
+    var database = services.GetRequiredService<IOptions<DatabaseOptions>>().Value;
+    options.UseSqlite(database.Bibliotheque);
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

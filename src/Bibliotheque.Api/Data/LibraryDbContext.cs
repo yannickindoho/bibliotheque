@@ -1,0 +1,21 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace Bibliotheque.Api.Data;
+
+public class LibraryDbContext(DbContextOptions<LibraryDbContext> options)
+    : DbContext(options)
+{
+    public DbSet<Book> Books => Set<Book>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Book>(book =>
+        {
+            book.Property(b => b.Title).HasMaxLength(200);
+            book.Property(b => b.Author).HasMaxLength(100);
+            book.ToTable(t => t.HasCheckConstraint(
+                "CK_Books_Rating",
+                "Rating IS NULL OR (Rating BETWEEN 1 AND 5 AND IsRead = 1)"));
+        });
+    }
+}

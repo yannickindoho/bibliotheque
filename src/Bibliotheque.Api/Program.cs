@@ -22,7 +22,12 @@ builder.Services.AddDbContext<LibraryDbContext>((services, options) =>
     options.UseSqlite(database.Bibliotheque);
 });
 
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

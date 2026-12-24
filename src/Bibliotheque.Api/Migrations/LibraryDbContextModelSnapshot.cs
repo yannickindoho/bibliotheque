@@ -27,6 +27,11 @@ namespace Bibliotheque.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Copies")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1);
+
                     b.Property<bool>("IsRead")
                         .HasColumnType("INTEGER");
 
@@ -40,8 +45,10 @@ namespace Bibliotheque.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Books", null, t =>
+                    b.ToTable("Books", t =>
                         {
+                            t.HasCheckConstraint("CK_Books_Copies", "Copies >= 1");
+
                             t.HasCheckConstraint("CK_Books_Rating", "Rating IS NULL OR (Rating BETWEEN 1 AND 5 AND IsRead = 1)");
                         });
                 });

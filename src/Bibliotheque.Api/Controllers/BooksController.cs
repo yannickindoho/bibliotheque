@@ -40,7 +40,7 @@ public class BooksController(LibraryDbContext db) : ControllerBase
 
         // Construit la réponse
         var response = new BookResponse(
-            book.Id, book.Title, book.Author, book.IsRead, book.Rating);
+            book.Id, book.Title, book.Author, book.IsRead, book.Rating, book.Copies);
 
         // 201 Created, avec l'adresse du nouveau livre
         return CreatedAtAction(nameof(GetById), new { id = book.Id }, response);
@@ -51,7 +51,7 @@ public class BooksController(LibraryDbContext db) : ControllerBase
     {
         var books = await db.Books
             .OrderBy(b => b.Title)
-            .Select(b => new BookResponse(b.Id, b.Title, b.Author, b.IsRead, b.Rating))
+            .Select(b => new BookResponse(b.Id, b.Title, b.Author, b.IsRead, b.Rating, b.Copies))
             .ToListAsync(cancellationToken);
 
         return Ok(books);
@@ -62,7 +62,7 @@ public class BooksController(LibraryDbContext db) : ControllerBase
     {
         var book = await db.Books
             .Where(b => b.Id == id)
-            .Select(b => new BookResponse(b.Id, b.Title, b.Author, b.IsRead, b.Rating))
+            .Select(b => new BookResponse(b.Id, b.Title, b.Author, b.IsRead, b.Rating, b.Copies))
             .SingleOrDefaultAsync(cancellationToken);
 
         if (book is null)

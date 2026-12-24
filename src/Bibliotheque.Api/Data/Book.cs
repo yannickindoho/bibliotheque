@@ -7,4 +7,5 @@ public class Book
     public required string Author { get; set; }
     public bool IsRead { get; set; }
     public int? Rating { get; set; }
+    public int Copies { get; set; } = 1;
 }

@@ -16,6 +16,8 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options)
             book.ToTable(t => t.HasCheckConstraint(
                 "CK_Books_Rating",
                 "Rating IS NULL OR (Rating BETWEEN 1 AND 5 AND IsRead = 1)"));
+            book.Property(b => b.Copies).HasDefaultValue(1);
+            book.ToTable(t => t.HasCheckConstraint("CK_Books_Copies", "Copies >= 1"));
         });
     }
 }

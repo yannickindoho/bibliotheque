@@ -40,7 +40,7 @@ namespace Bibliotheque.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Books", t =>
+                    b.ToTable("Books", null, t =>
                         {
                             t.HasCheckConstraint("CK_Books_Rating", "Rating IS NULL OR (Rating BETWEEN 1 AND 5 AND IsRead = 1)");
                         });

@@ -43,7 +43,7 @@ public class BooksController(LibraryDbContext db) : ControllerBase
             book.Id, book.Title, book.Author, book.IsRead, book.Rating);
 
         // 201 Created, avec l'adresse du nouveau livre
-        return Created($"/books/{book.Id}", response);
+        return CreatedAtAction(nameof(GetById), new { id = book.Id }, response);
     }
 
     [HttpGet]
@@ -55,5 +55,21 @@ public class BooksController(LibraryDbContext db) : ControllerBase
             .ToListAsync(cancellationToken);
 
         return Ok(books);
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<BookResponse>> GetById(int id, CancellationToken cancellationToken)
+    {
+        var book = await db.Books
+            .Where(b => b.Id == id)
+            .Select(b => new BookResponse(b.Id, b.Title, b.Author, b.IsRead, b.Rating))
+            .SingleOrDefaultAsync(cancellationToken);
+
+        if (book is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(book);
     }
 }

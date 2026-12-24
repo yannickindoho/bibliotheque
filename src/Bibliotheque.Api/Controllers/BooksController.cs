@@ -47,9 +47,16 @@ public class BooksController(LibraryDbContext db) : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<BookResponse>>> GetAll(CancellationToken cancellationToken)
+    public async Task<ActionResult<IEnumerable<BookResponse>>> GetAll([FromQuery] bool? isRead, CancellationToken cancellationToken)
     {
-        var books = await db.Books
+        var query = db.Books.AsQueryable();
+
+        if (isRead is not null)
+        {
+            query = query.Where(b => b.IsRead == isRead);
+        }
+
+        var books = await query
             .OrderBy(b => b.Title)
             .Select(b => new BookResponse(b.Id, b.Title, b.Author, b.IsRead, b.Rating, b.Copies))
             .ToListAsync(cancellationToken);

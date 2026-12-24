@@ -4,6 +4,8 @@ using Bibliotheque.Api.Contracts;
 using Bibliotheque.Api.Data;
 // Les outils des contrôleurs
 using Microsoft.AspNetCore.Mvc;
+//Pour ToListAsync
+using Microsoft.EntityFrameworkCore;
 
 namespace Bibliotheque.Api.Controllers;
 
@@ -42,5 +44,16 @@ public class BooksController(LibraryDbContext db) : ControllerBase
 
         // 201 Created, avec l'adresse du nouveau livre
         return Created($"/books/{book.Id}", response);
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<BookResponse>>> GetAll(CancellationToken cancellationToken)
+    {
+        var books = await db.Books
+            .OrderBy(b => b.Title)
+            .Select(b => new BookResponse(b.Id, b.Title, b.Author, b.IsRead, b.Rating))
+            .ToListAsync(cancellationToken);
+
+        return Ok(books);
     }
 }

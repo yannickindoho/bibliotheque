@@ -29,7 +29,7 @@ public class BooksController(LibraryDbContext db) : ControllerBase
         var title = request.Title.Trim();
         var author = request.Author.Trim();
 
-        if (await db.Books.AnyAsync(b => b.Title == title && b.Author == author))
+        if (await db.Books.AnyAsync(b => b.Title == title && b.Author == author, cancellationToken))
         {
             return Problem(statusCode: 409, title: "Ce livre existe déjà.");
         }
@@ -98,11 +98,11 @@ public class BooksController(LibraryDbContext db) : ControllerBase
     }
 
     [HttpPost("{id}/copies")]
-    public async Task<IActionResult> AddCopy(int id)
+    public async Task<IActionResult> AddCopy(int id, CancellationToken cancellationToken)
     {
         var rows = await db.Books
             .Where(b => b.Id == id)
-            .ExecuteUpdateAsync(s => s.SetProperty(b => b.Copies, b => b.Copies + 1));
+            .ExecuteUpdateAsync(s => s.SetProperty(b => b.Copies, b => b.Copies + 1), cancellationToken);
 
         if (rows == 0)
         {
@@ -112,18 +112,18 @@ public class BooksController(LibraryDbContext db) : ControllerBase
     }
 
     [HttpDelete("{id}/copies")]
-    public async Task<IActionResult> RemoveCopy(int id)
+    public async Task<IActionResult> RemoveCopy(int id, CancellationToken cancellationToken)
     {
         var rows = await db.Books
             .Where(b => b.Id == id && b.Copies > 1)
-            .ExecuteUpdateAsync(s => s.SetProperty(b => b.Copies, b => b.Copies - 1));
+            .ExecuteUpdateAsync(s => s.SetProperty(b => b.Copies, b => b.Copies - 1), cancellationToken);
 
         if (rows == 1)
         {
             return NoContent();
         }
 
-        if (!await db.Books.AnyAsync(b => b.Id == id))
+        if (!await db.Books.AnyAsync(b => b.Id == id, cancellationToken))
         {
             return NotFound();
         }

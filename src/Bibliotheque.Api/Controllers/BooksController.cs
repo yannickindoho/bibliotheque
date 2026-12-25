@@ -24,11 +24,14 @@ public class BooksController(LibraryDbContext db) : ControllerBase
         // Permet d'abandonner si le client coupe la connexion
         CancellationToken cancellationToken)
     {
+        var title = request.Title.Trim();
+        var author = request.Author.Trim();
+
         // Construit l'entité à partir de la demande
         var book = new Book
         {
-            Title = request.Title,
-            Author = request.Author,
+            Title = title,
+            Author = author,
             IsRead = request.IsRead,
             Rating = request.Rating
         };

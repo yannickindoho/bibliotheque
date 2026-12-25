@@ -170,13 +170,28 @@ public class BooksController(LibraryDbContext db) : ControllerBase
         {
             return NotFound();
         }
-        // 2067 = index unique violé (doublon créé entre la vérification et l'écriture) : 409
+        // 2067 = index unique violé (doublon créé entre la vérification et l'écriture) : 409 
         catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
         {
             return Problem(statusCode: 409, title: "Ce livre existe déjà.");
         }
 
         // 204 : réussi, rien à renvoyer
+        return NoContent();
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        var rows = await db.Books
+            .Where(b => b.Id == id)
+            .ExecuteDeleteAsync(cancellationToken);
+
+        if (rows == 0)
+        {
+            return NotFound();
+        }
+
         return NoContent();
     }
 }

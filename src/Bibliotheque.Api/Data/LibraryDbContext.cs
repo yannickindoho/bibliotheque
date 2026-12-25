@@ -11,8 +11,11 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options)
     {
         modelBuilder.Entity<Book>(book =>
         {
-            book.Property(b => b.Title).HasMaxLength(200);
-            book.Property(b => b.Author).HasMaxLength(100);
+            book.Property(b => b.Title).HasMaxLength(200).UseCollation("NOCASE");
+            book.Property(b => b.Author).HasMaxLength(100).UseCollation("NOCASE");
+            modelBuilder.Entity<Book>()
+                .HasIndex(b => new { b.Title, b.Author })
+                .IsUnique();
             book.ToTable(t => t.HasCheckConstraint(
                 "CK_Books_Rating",
                 "Rating IS NULL OR (Rating BETWEEN 1 AND 5 AND IsRead = 1)"));

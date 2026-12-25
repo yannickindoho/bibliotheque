@@ -48,7 +48,7 @@ public class BooksController(LibraryDbContext db) : ControllerBase
         // Écrit en base ; SQLite attribue l'Id
         try
         {
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
         {

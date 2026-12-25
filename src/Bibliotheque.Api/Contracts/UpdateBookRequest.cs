@@ -1,6 +1,6 @@
 // Donne accès aux attributs de validation
 using System.ComponentModel.DataAnnotations;
-// Ajoute en haut du fichier : donne accès à [JsonRequired]
+// Donne accès à [JsonRequired]
 using System.Text.Json.Serialization;
 
 // Même dossier logique que les autres DTO

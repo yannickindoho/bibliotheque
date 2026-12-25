@@ -97,7 +97,7 @@ public class BooksController(LibraryDbContext db) : ControllerBase
         return Ok(book);
     }
 
-    [HttpPost("{id}/copies")]
+    [HttpPost("{id:int}/copies")]
     public async Task<IActionResult> AddCopy(int id, CancellationToken cancellationToken)
     {
         var rows = await db.Books
@@ -111,7 +111,7 @@ public class BooksController(LibraryDbContext db) : ControllerBase
         return NoContent();
     }
 
-    [HttpDelete("{id}/copies")]
+    [HttpDelete("{id:int}/copies")]
     public async Task<IActionResult> RemoveCopy(int id, CancellationToken cancellationToken)
     {
         var rows = await db.Books

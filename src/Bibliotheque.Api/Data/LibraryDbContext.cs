@@ -13,8 +13,7 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options)
         {
             book.Property(b => b.Title).HasMaxLength(200).UseCollation("NOCASE");
             book.Property(b => b.Author).HasMaxLength(100).UseCollation("NOCASE");
-            modelBuilder.Entity<Book>()
-                .HasIndex(b => new { b.Title, b.Author })
+            book.HasIndex(b => new { b.Title, b.Author })
                 .IsUnique();
             book.ToTable(t => t.HasCheckConstraint(
                 "CK_Books_Rating",

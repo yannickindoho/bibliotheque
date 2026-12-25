@@ -44,6 +44,8 @@ public class BooksController(LibraryDbContext db) : ControllerBase
         };
 
         // Prépare l'ajout (rien n'est encore écrit)
+        db.Books.Add(book);
+        // Écrit en base ; SQLite attribue l'Id
         try
         {
             await db.SaveChangesAsync();
@@ -52,8 +54,6 @@ public class BooksController(LibraryDbContext db) : ControllerBase
         {
             return Problem(statusCode: 409, title: "Ce livre existe déjà.");
         }
-        // Écrit en base ; SQLite attribue l'Id
-        await db.SaveChangesAsync(cancellationToken);
 
         // Construit la réponse
         var response = new BookResponse(

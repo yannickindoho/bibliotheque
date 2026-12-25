@@ -96,4 +96,37 @@ public class BooksController(LibraryDbContext db) : ControllerBase
 
         return Ok(book);
     }
+
+    [HttpPost("{id}/copies")]
+    public async Task<IActionResult> AddCopy(int id)
+    {
+        var rows = await db.Books
+            .Where(b => b.Id == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(b => b.Copies, b => b.Copies + 1));
+
+        if (rows == 0)
+        {
+            return NotFound();
+        }
+        return NoContent();
+    }
+
+    [HttpDelete("{id}/copies")]
+    public async Task<IActionResult> RemoveCopy(int id)
+    {
+        var rows = await db.Books
+            .Where(b => b.Id == id && b.Copies > 1)
+            .ExecuteUpdateAsync(s => s.SetProperty(b => b.Copies, b => b.Copies - 1));
+
+        if (rows == 1)
+        {
+            return NoContent();
+        }
+
+        if (!await db.Books.AnyAsync(b => b.Id == id))
+        {
+            return NotFound();
+        }
+        return Problem(statusCode: 409, title: "Il ne reste qu'un exemplaire.");
+    }
 }

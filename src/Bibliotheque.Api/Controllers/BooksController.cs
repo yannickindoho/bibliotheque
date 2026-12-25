@@ -129,4 +129,54 @@ public class BooksController(LibraryDbContext db) : ControllerBase
         }
         return Problem(statusCode: 409, title: "Il ne reste qu'un exemplaire.");
     }
+
+    // Répond à PUT /books/{id}, avec un id entier
+    [HttpPut("{id:int}")]
+    // IActionResult : on renvoie seulement un statut ou une erreur
+    public async Task<IActionResult> Update(int id, UpdateBookRequest request, CancellationToken cancellationToken)
+    {
+        // Cherche le livre par sa clé primaire
+        var book = await db.Books.FindAsync([id], cancellationToken);
+
+        // S'il n'existe pas : 404
+        if (book is null)
+        {
+            return NotFound();
+        }
+
+        // Retire les espaces autour du titre et de l'auteur
+        var title = request.Title.Trim();
+        var author = request.Author.Trim();
+
+        // Un AUTRE livre a-t-il déjà ce titre et cet auteur ? (b.Id != id exclut celui qu'on modifie)
+        if (await db.Books.AnyAsync(b => b.Id != id && b.Title == title && b.Author == author, cancellationToken))
+        {
+            return Problem(statusCode: 409, title: "Ce livre existe déjà.");
+        }
+
+        // Recopie les nouvelles valeurs ; EF Core suit ces changements
+        book.Title = title;
+        book.Author = author;
+        book.IsRead = request.IsRead;
+        book.Rating = request.Rating;
+
+        try
+        {
+            // Envoie l'UPDATE à la base
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        // Le livre a été supprimé entre la lecture et l'écriture : 404
+        catch (DbUpdateConcurrencyException)
+        {
+            return NotFound();
+        }
+        // 2067 = index unique violé (doublon créé entre la vérification et l'écriture) : 409
+        catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
+        {
+            return Problem(statusCode: 409, title: "Ce livre existe déjà.");
+        }
+
+        // 204 : réussi, rien à renvoyer
+        return NoContent();
+    }
 }

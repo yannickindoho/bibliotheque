@@ -6,6 +6,8 @@ using Bibliotheque.Api.Data;
 using Microsoft.AspNetCore.Mvc;
 //Pour ToListAsync
 using Microsoft.EntityFrameworkCore;
+//Pour SqliteException
+using Microsoft.Data.Sqlite;
 
 namespace Bibliotheque.Api.Controllers;
 
@@ -27,6 +29,11 @@ public class BooksController(LibraryDbContext db) : ControllerBase
         var title = request.Title.Trim();
         var author = request.Author.Trim();
 
+        if (await db.Books.AnyAsync(b => b.Title == title && b.Author == author))
+        {
+            return Problem(statusCode: 409, title: "Ce livre existe déjà.");
+        }
+
         // Construit l'entité à partir de la demande
         var book = new Book
         {
@@ -37,7 +44,14 @@ public class BooksController(LibraryDbContext db) : ControllerBase
         };
 
         // Prépare l'ajout (rien n'est encore écrit)
-        db.Books.Add(book);
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
+        {
+            return Problem(statusCode: 409, title: "Ce livre existe déjà.");
+        }
         // Écrit en base ; SQLite attribue l'Id
         await db.SaveChangesAsync(cancellationToken);
 

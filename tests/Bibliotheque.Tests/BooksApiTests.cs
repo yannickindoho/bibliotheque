@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Bibliotheque.Api.Contracts;
 
 namespace Bibliotheque.Tests;
 
@@ -40,5 +41,23 @@ public class BooksApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, secondResponse.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetAll_RecherchePartielle_RenvoieSeulementLesTitresCorrespondants()
+    {
+        var client = factory.CreateClient();
+        var candide = new { title = "Candide", author = "Voltaire" };
+        var zadig = new { title = "Zadig", author = "Voltaire" };
+        await client.PostAsJsonAsync("/books", candide);
+        await client.PostAsJsonAsync("/books", zadig);
+
+        var response = await client.GetAsync("/books?search=AND");
+        var books = await response.Content.ReadFromJsonAsync<List<BookResponse>>();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(books);
+        Assert.Contains(books, b => b.Title == "Candide");
+        Assert.DoesNotContain(books, b => b.Title == "Zadig");
     }
 }

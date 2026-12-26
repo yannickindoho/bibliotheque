@@ -64,13 +64,17 @@ public class BooksController(LibraryDbContext db) : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<BookResponse>>> GetAll([FromQuery] bool? isRead, CancellationToken cancellationToken)
+    public async Task<ActionResult<IEnumerable<BookResponse>>> GetAll([FromQuery] bool? isRead, [FromQuery] string? search, CancellationToken cancellationToken)
     {
         var query = db.Books.AsQueryable();
 
         if (isRead is not null)
         {
             query = query.Where(b => b.IsRead == isRead);
+        }
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(b => b.Title.ToLower().Contains(search.ToLower().Trim()));
         }
 
         var books = await query
